@@ -1,12 +1,12 @@
 ---
-// The top bar of every page except /login, which keeps a simpler one.
+// Shared top bar. Login, sign-in completion and 404 use BrandLogo directly.
 //
 // links: the section links, shown inline on wider screens and in the avatar's
 // drop-down menu at 640 px and below. Most pages use the default.
 // avatarHref: where the avatar leads before the script below knows whether
 // someone is signed in (/account on the account page itself).
 // The default slot sits beside the logo (the home page's sound button).
-import navLogo from "../assets/brand_logo_128.avif?url";
+import BrandLogo from "./BrandLogo.astro";
 
 const {
   links = [
@@ -20,13 +20,7 @@ const avatarLabel = avatarHref === "/account" ? "My Account" : "Login";
 
 <nav class="hero-video__menu">
   <div style="display:flex;align-items:center;gap:0.75rem;">
-    <a href="/" class="hero-logo-link" aria-label="Ulsaham Home">
-      <img src={navLogo} alt="Ulsaham" class="topbar-logo" width="38" height="38" />
-      <div class="hero-logo-link__brand">
-        <span class="hero-logo-link__name">ULSAHAM</span>
-        <span class="hero-logo-link__sub">Entertainments</span>
-      </div>
-    </a>
+    <BrandLogo />
     <slot />
   </div>
   <div class="hero-video__menu-links">

@@ -3,11 +3,13 @@
 // page needs no function. The script below does the work in the browser.
 export const prerender = true;
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import BrandLogo from "../../components/BrandLogo.astro";
 ---
 
 <BaseLayout title="Signing in… — Ulsaham Entertainments" noindex>
   <div class="min-h-screen bg-primary text-light flex items-center justify-center">
     <div class="text-center space-y-4">
+      <div class="flex justify-center"><BrandLogo /></div>
       <div class="auth-spinner"></div>
       <p class="text-light/50 text-sm">Completing sign-in…</p>
     </div>
