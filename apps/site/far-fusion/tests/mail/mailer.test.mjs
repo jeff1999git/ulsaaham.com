@@ -231,8 +231,8 @@ test("neither sender is the SMTP login", async () => {
 
 test("SITE_URL defaults and loses a trailing slash", async () => {
   let loaded = await freshMailer({ SITE_URL: undefined });
-  assert.equal(loaded.mailer.SITE_URL, "https://www.ulsaaham.com");
+  assert.equal(loaded.mailer.SITE_URL, "https://www.ulsaham.com");
 
-  loaded = await freshMailer({ SITE_URL: "https://staging.ulsaaham.com///" });
-  assert.equal(loaded.mailer.SITE_URL, "https://staging.ulsaaham.com");
+  loaded = await freshMailer({ SITE_URL: "https://staging.ulsaham.com///" });
+  assert.equal(loaded.mailer.SITE_URL, "https://staging.ulsaham.com");
 });

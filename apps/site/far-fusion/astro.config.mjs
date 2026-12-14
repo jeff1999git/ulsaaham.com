@@ -5,7 +5,7 @@ import vercel from "@astrojs/vercel";
 import { readOnlyProxy } from "./scripts/dev-proxy.mjs";
 
 export default defineConfig({
-  site: "https://www.ulsaaham.com",
+  site: "https://www.ulsaham.com",
   output: "server",
   // Since Astro 5.18 an on-demand route trusts the Host and X-Forwarded-Host
   // headers only for the hosts listed here; anything else turns the request
@@ -13,8 +13,8 @@ export default defineConfig({
   // made the ticket mailer's same-site check refuse every page of this site.
   security: {
     allowedDomains: [
-      { protocol: "https", hostname: "www.ulsaaham.com" },
-      { protocol: "https", hostname: "ulsaaham.com" },
+      { protocol: "https", hostname: "www.ulsaham.com" },
+      { protocol: "https", hostname: "ulsaham.com" },
       // Vercel preview deployments of this project.
       { protocol: "https", hostname: "**.vercel.app" },
     ],

@@ -202,6 +202,7 @@ test("the ticket mail is built from the booking the backend holds", async () => 
   assert.ok(!mail.html.includes("<img src=x"), "an injected tag survived into the body");
   assert.equal((mail.html.match(/<img/g) || []).length, 1);
   assert.ok(mail.html.includes('<img src="cid:ticket-qr"'), "the QR reference is missing");
+  assert.ok(mail.html.includes('href="https://www.ulsaham.com/account"'), "incorrect ticket account link");
   assert.ok(mail.html.includes("&lt;img src=x"), "the hostile name was not escaped");
   assert.ok(mail.html.includes("&lt;b&gt;2026&lt;/b&gt;"), "event markup was not escaped");
   assert.ok(mail.html.includes("Kochi &amp; Co"), "an ampersand was not escaped");

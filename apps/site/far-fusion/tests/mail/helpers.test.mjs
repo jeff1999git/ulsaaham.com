@@ -78,10 +78,10 @@ test("JSON replies carry the right status and never cache", async () => {
 test("only this site can ask the server to send a ticket", async () => {
   const { isSameOrigin } = await loadSource("src/lib/http.js");
   const request = (headers) =>
-    new Request("https://www.ulsaaham.com/api/send-ticket", { method: "POST", headers });
+    new Request("https://www.ulsaham.com/api/send-ticket", { method: "POST", headers });
 
-  assert.equal(isSameOrigin(request({ origin: "https://www.ulsaaham.com" })), true);
-  assert.equal(isSameOrigin(request({ referer: "https://www.ulsaaham.com/events/x" })), true);
+  assert.equal(isSameOrigin(request({ origin: "https://www.ulsaham.com" })), true);
+  assert.equal(isSameOrigin(request({ referer: "https://www.ulsaham.com/events/x" })), true);
   assert.equal(isSameOrigin(request({ origin: "https://evil.example" })), false);
   assert.equal(isSameOrigin(request({})), false);
   assert.equal(isSameOrigin(request({ origin: "not a url" })), false);

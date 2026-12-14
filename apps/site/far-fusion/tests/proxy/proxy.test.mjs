@@ -39,7 +39,7 @@ const json = (body, status = 200, headers = {}) =>
 
 // A request as Astro hands it over: the path decoded once from the URL.
 function proxy(pathAndQuery, { method = "GET", headers = {}, body, route = ALL } = {}) {
-  const url = new URL("https://www.ulsaaham.com/api/public/" + pathAndQuery);
+  const url = new URL("https://www.ulsaham.com/api/public/" + pathAndQuery);
   const path = decodeURI(url.pathname.slice("/api/public/".length));
   return route({
     clientAddress: "203.0.113.10",
@@ -54,7 +54,7 @@ function proxyParams(path, { method = "GET", body } = {}) {
   return ALL({
     clientAddress: "203.0.113.10",
     params: { path },
-    request: new Request("https://www.ulsaaham.com/api/public/events", { method, body }),
+    request: new Request("https://www.ulsaham.com/api/public/events", { method, body }),
   });
 }
 
@@ -261,8 +261,8 @@ test("reads drop the visitor's origin headers and validators, and relay the visi
   reply = () => json({ success: true });
   await proxy("events/onam-fest-2026", {
     headers: {
-      origin: "https://www.ulsaaham.com",
-      referer: "https://www.ulsaaham.com/events",
+      origin: "https://www.ulsaham.com",
+      referer: "https://www.ulsaham.com/events",
       "if-none-match": '"abc"',
       "if-modified-since": "Tue, 01 Sep 2026 00:00:00 GMT",
       accept: "application/json",
@@ -374,7 +374,7 @@ test("a write is sent as the exact bytes, with a 25 s limit, and never stored", 
 
   const res = await proxy("events/onam-fest-2026/register", {
     method: "POST",
-    headers: { "content-type": "application/json", origin: "https://www.ulsaaham.com", cookie: "a=b" },
+    headers: { "content-type": "application/json", origin: "https://www.ulsaham.com", cookie: "a=b" },
     body: sentBody,
   });
 
@@ -409,8 +409,8 @@ test("only four request headers reach the admin panel, plus the proxy's own hand
     "x-proxy-key": "guessed-key",
     "x-forwarded-for": "10.9.8.7",
     "accept-encoding": "zstd",
-    origin: "https://www.ulsaaham.com",
-    referer: "https://www.ulsaaham.com/events/detail",
+    origin: "https://www.ulsaham.com",
+    referer: "https://www.ulsaham.com/events/detail",
     "if-none-match": '"abc"',
   };
 
@@ -532,7 +532,7 @@ test("encoded, dot and backslash paths never reach the admin panel", async () =>
 
   // A single-encoded dot segment is resolved by the URL parser before any
   // routing, so such a request never names this route at all.
-  assert.equal(new URL("https://www.ulsaaham.com/api/public/%2e%2e/admin/upload").pathname, "/api/admin/upload");
+  assert.equal(new URL("https://www.ulsaham.com/api/public/%2e%2e/admin/upload").pathname, "/api/admin/upload");
 
   // Real request URLs, decoded once on the way in as Astro does.
   const urls = [

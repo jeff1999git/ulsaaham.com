@@ -30,7 +30,7 @@ export function makeContext({
   path = "/api/test",
   body,
   raw,
-  origin = "https://www.ulsaaham.com",
+  origin = "https://www.ulsaham.com",
   referer,
   ip = "203.0.113.10",
   cookies,
@@ -43,7 +43,7 @@ export function makeContext({
   return {
     clientAddress: ip,
     cookies: cookies ?? makeCookieJar(),
-    request: new Request("https://www.ulsaaham.com" + path, {
+    request: new Request("https://www.ulsaham.com" + path, {
       method: "POST",
       headers: sent,
       body: raw !== undefined ? raw : JSON.stringify(body ?? {}),
