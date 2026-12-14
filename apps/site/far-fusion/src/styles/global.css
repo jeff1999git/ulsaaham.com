@@ -275,14 +275,6 @@ a:hover {
     font-size: 0.65rem;
     letter-spacing: 0.12em;
   }
-
-  .topbar-logo {
-    height: 28px;
-  }
-
-  .hero-logo-link__brand {
-    display: none;
-  }
 }
 
 .section-title {
@@ -753,43 +745,18 @@ a:hover {
 
 /* ─── Nav logo and brand (shared by every page's nav) ─── */
 .topbar-logo {
-  height: 38px;
-  width: auto;
+  width: clamp(114px, 28vw, 132px);
+  height: auto;
   display: block;
-  object-fit: contain;
+  border-radius: 4px;
 }
 .hero-logo-link {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
+  display: block;
   transition: opacity 0.2s;
   text-decoration: none;
   flex-shrink: 0;
 }
 .hero-logo-link:hover { opacity: 0.75; }
-.hero-logo-link__brand {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  line-height: 1;
-}
-.hero-logo-link__name {
-  font-family: 'Plus Jakarta Sans', 'Plus Jakarta Sans Fallback', sans-serif;
-  font-size: 1.1rem;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  color: #ffffff;
-  text-transform: uppercase;
-}
-.hero-logo-link__sub {
-  font-family: 'Plus Jakarta Sans', 'Plus Jakarta Sans Fallback', sans-serif;
-  font-size: 0.78rem;
-  font-weight: 500;
-  letter-spacing: 0.15em;
-  color: #9bca3b;
-  text-transform: none;
-  margin-top: 3px;
-}
 
 .topbar-avatar {
   display: flex;
