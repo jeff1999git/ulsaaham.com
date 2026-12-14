@@ -90,7 +90,7 @@ function adminRequest(payload, { raw, timestamp = String(Date.now()), sig, secre
   for (const [name, value] of Object.entries(sent)) if (value === null) delete sent[name];
   return {
     clientAddress: "198.51.100.250",
-    request: new Request("https://www.ulsaaham.com/api/internal/ticket-mail", { method: "POST", headers: sent, body }),
+    request: new Request("https://www.ulsaham.com/api/internal/ticket-mail", { method: "POST", headers: sent, body }),
   };
 }
 
@@ -233,6 +233,7 @@ test("a signed request mails the booking the admin panel holds", async () => {
   assert.ok(mail.subject.includes("Onam Fest 2026"), "the subject does not name the event");
   assert.ok(mail.subject.includes("UE-ONAM-PAID01"), "the subject does not carry the code");
   assert.ok(mail.html.includes("pay_WEBHOOK0001"), "the booking's Payment ID is missing");
+  assert.ok(mail.html.includes('href="https://www.ulsaham.com/account"'), "incorrect webhook ticket account link");
   assert.ok(mail.text.includes("Your ticket code is: UE-ONAM-PAID01"));
   assert.ok(mail.attachments.some((part) => part.mime === "image/png"), "the QR image is not attached");
   assertNothingLeaks(result);

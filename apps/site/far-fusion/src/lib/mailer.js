@@ -38,7 +38,7 @@ const SENDERS = {
   ticket: cleanAddress(ENV.TICKET_EMAIL_FROM) || '"Tickets Ulsaham" <tickets@ulsaaham.com>',
 };
 
-export const SITE_URL = String(ENV.SITE_URL || "https://www.ulsaaham.com").replace(/\/+$/, "");
+export const SITE_URL = String(ENV.SITE_URL || "https://www.ulsaham.com").replace(/\/+$/, "");
 
 export function isMailConfigured() {
   return Boolean(ENV.SMTP_HOST && ENV.SMTP_USER && ENV.SMTP_PASS);

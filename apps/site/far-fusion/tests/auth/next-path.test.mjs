@@ -49,7 +49,7 @@ test("whatever comes out stays on the site and carries no markup", () => {
     "/", "//", "\\", ".", "..", "%2e", "%2E", "%2f", "%5c", "\t", "\n",
     "evil.example", "@", ":", "javascript:", "?", "#", "<", "</SCRIPT>", " ",
   ];
-  const site = "https://www.ulsaaham.com";
+  const site = "https://www.ulsaham.com";
   let checked = 0;
 
   const visit = (prefix, depth) => {

@@ -18,13 +18,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import http from "node:http";
+import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { APP_ROOT, REPO_ROOT } from "../mail/support/paths.mjs";
 
-const SITE_HOST = "www.ulsaaham.com";
+const SITE_HOST = "www.ulsaham.com";
 
 const FUNCTION_DIRS = [
   path.join(APP_ROOT, ".vercel", "output", "functions", "_render.func"),
@@ -79,15 +80,19 @@ test(
       assert.ok(!fs.existsSync(path.join(dir, "node_modules")), `${dir} has a node_modules folder; the copy would not be isolated`);
       if (path.dirname(dir) === dir) break;
     }
-    fs.cpSync(source, isolated, { recursive: true });
+    // Keep Bun's relative package links inside the copy, away from the original build.
+    fs.cpSync(source, isolated, { recursive: true, verbatimSymlinks: true });
 
+    const { handler } = JSON.parse(fs.readFileSync(path.join(isolated, ".vc-config.json"), "utf8"));
+    const entry = path.join(isolated, handler);
+    // Resolve from the handler for both hoisted and app-local dependencies.
+    const qrPath = createRequire(entry).resolve("qrcode");
     assert.ok(
-      fs.existsSync(path.join(isolated, "node_modules", "qrcode", "package.json")),
+      fs.realpathSync(qrPath).startsWith(fs.realpathSync(isolated) + path.sep),
       "qrcode is not packed into the function, so the ticket mail routes cannot load"
     );
 
-    const { handler } = JSON.parse(fs.readFileSync(path.join(isolated, ".vc-config.json"), "utf8"));
-    const { default: handle } = await import(pathToFileURL(path.join(isolated, handler)).href);
+    const { default: handle } = await import(pathToFileURL(entry).href);
     const server = http.createServer((req, res) => {
       Promise.resolve(handle(req, res)).catch((err) => {
         res.statusCode = 599;
@@ -104,17 +109,28 @@ test(
         body: JSON.stringify(body),
       });
 
-    // An invalid address is refused after the same-site check and before any
-    // lookup or send: 400 when this build has SMTP settings, 503 when it has
-    // none. A 403 means the same-site check failed; a 500 means the route did
-    // not load.
-    const ticket = await postJson(
-      "/api/send-ticket",
-      { ticketCode: "TEST-0000", email: "not-an-address" },
-      { origin: `https://${SITE_HOST}` }
-    );
-    assert.ok([400, 503].includes(ticket.status), `send-ticket answered ${ticket.status}: ${ticket.text.slice(0, 300)}`);
-    assert.equal(typeof jsonBody(ticket)?.error, "string", "send-ticket did not answer with a JSON error");
+    // The invalid address stops the request before any lookup or send.
+    const invalidTicket = { ticketCode: "TEST-0000", email: "not-an-address" };
+    for (const host of [SITE_HOST, "ulsaham.com", "ulsaham-preview.vercel.app"]) {
+      const headers = { host, "x-forwarded-host": host };
+      const ticket = await postJson("/api/send-ticket", invalidTicket, { ...headers, origin: `https://${host}` });
+      // 400 with SMTP configured, 503 without it. A 403 means Astro lost the host.
+      assert.ok([400, 503].includes(ticket.status), `${host}: send-ticket answered ${ticket.status}`);
+      assert.equal(typeof jsonBody(ticket)?.error, "string", "send-ticket did not answer with a JSON error");
+
+      const google = await request(port, "GET", "/api/auth/google?next=/account", { headers });
+      assert.equal(google.status, 302, `${host}: google answered ${google.status}`);
+      const redirectUri = new URL(google.headers.location).searchParams.get("redirect_uri");
+      assert.equal(redirectUri, `https://${host}/api/auth/google/callback`);
+    }
+
+    // Retired hosts must no longer be trusted, even with a matching Origin.
+    for (const host of ["www.ulsaaham.com", "ulsaaham.com"]) {
+      const ticket = await postJson("/api/send-ticket", invalidTicket, {
+        host, "x-forwarded-host": host, origin: `https://${host}`,
+      });
+      assert.equal(ticket.status, 403, `${host} is still trusted`);
+    }
 
     // The admin's webhook mail route loads the same mail builder. Unsigned, it
     // is refused before anything else: 401, or 503 when this build has no
@@ -127,11 +143,5 @@ test(
     const otp = await postJson("/api/auth/send-otp", {}, { origin: `https://${SITE_HOST}` });
     assert.ok([400, 503].includes(otp.status), `send-otp answered ${otp.status}: ${otp.text.slice(0, 300)}`);
     assert.equal(typeof jsonBody(otp)?.error, "string", "send-otp did not answer with a JSON error");
-
-    // Google must be told to come back to the site, never to localhost.
-    const google = await request(port, "GET", "/api/auth/google?next=/account");
-    assert.equal(google.status, 302, `google answered ${google.status}: ${google.text.slice(0, 300)}`);
-    const redirectUri = new URL(google.headers.location).searchParams.get("redirect_uri");
-    assert.equal(redirectUri, `https://${SITE_HOST}/api/auth/google/callback`);
   }
 );

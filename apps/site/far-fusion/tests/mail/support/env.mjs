@@ -29,7 +29,7 @@ export function setTestEnv(overrides = {}) {
     OTP_EMAIL_FROM: "Ulsaham Entertainments <noreply@ulsaaham.com>",
     TICKET_EMAIL_FROM: "Tickets Ulsaham <tickets@ulsaaham.com>",
     OTP_SECRET: makeSecret("otp-secret"),
-    SITE_URL: "https://www.ulsaaham.com",
+    SITE_URL: "https://www.ulsaham.com",
     // Port 9 (discard) on the loopback refuses at once, so a request a test
     // forgot to stub fails fast and never reaches the live admin panel, which
     // is where an unset BACKEND_URL points in a production build.

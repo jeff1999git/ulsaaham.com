@@ -20,11 +20,14 @@ const { readGoogleResult } = await loadSource("src/lib/google-complete.js");
 let googleReply = {};
 const googleCalls = [];
 const realFetch = globalThis.fetch;
-globalThis.fetch = async (url) => {
+globalThis.fetch = async (url, init) => {
   googleCalls.push(String(url));
   const json = (body, status = 200) =>
     new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
-  if (String(url).startsWith("https://oauth2.googleapis.com/token")) return json({ access_token: "token-test" });
+  if (String(url).startsWith("https://oauth2.googleapis.com/token")) {
+    assert.equal(init.body.get("redirect_uri"), "https://www.ulsaham.com/api/auth/google/callback");
+    return json({ access_token: "token-test" });
+  }
   if (String(url).startsWith("https://www.googleapis.com/oauth2/v2/userinfo")) return json(googleReply.profile);
   throw new Error("unexpected fetch " + url);
 };
@@ -58,7 +61,7 @@ async function start(next = "/events/detail?slug=onam") {
   const { GET } = await loadSource("src/pages/api/auth/google.js");
   const jar = makeCookieJar();
   const response = await GET(
-    makeGetContext(`https://www.ulsaaham.com/api/auth/google?next=${encodeURIComponent(next)}`, jar)
+    makeGetContext(`https://www.ulsaham.com/api/auth/google?next=${encodeURIComponent(next)}`, jar)
   );
   const location = new URL(response.headers.get("location"));
   return { jar, response, location, state: location.searchParams.get("state"), nonce: jar.last("g_oauth_nonce") };
@@ -68,7 +71,7 @@ async function callback({ query, cookies }) {
   const { GET } = await loadSource("src/pages/api/auth/google/callback.js");
   const jar = makeCookieJar(cookies);
   const response = await GET(
-    makeGetContext(`https://www.ulsaaham.com/api/auth/google/callback?${new URLSearchParams(query)}`, jar)
+    makeGetContext(`https://www.ulsaham.com/api/auth/google/callback?${new URLSearchParams(query)}`, jar)
   );
   return { jar, response, location: response.headers.get("location") };
 }
@@ -80,7 +83,7 @@ test("the start sets a nonce cookie that only the Google routes see, and puts it
 
   assert.equal(response.status, 302);
   assert.equal(location.origin + location.pathname, "https://accounts.google.com/o/oauth2/v2/auth");
-  assert.equal(location.searchParams.get("redirect_uri"), "https://www.ulsaaham.com/api/auth/google/callback");
+  assert.equal(location.searchParams.get("redirect_uri"), "https://www.ulsaham.com/api/auth/google/callback");
 
   assert.ok(nonce, "no nonce cookie was set");
   assert.match(nonce.value, /^[A-Za-z0-9_-]{22}$/, "the nonce is not 16 random bytes");
@@ -197,7 +200,7 @@ test("the result cookie, as Astro writes it, reads back on the complete page", a
   const { jar } = await callback({ query: { code: "c", state }, cookies: { g_oauth_nonce: nonce.value } });
   const result = jar.last("google_auth_result");
 
-  const astro = new AstroCookies(new Request("https://www.ulsaaham.com/api/auth/google/callback"));
+  const astro = new AstroCookies(new Request("https://www.ulsaham.com/api/auth/google/callback"));
   astro.set(result.name, result.value, result.options);
   const header = [...astro.headers()].find((line) => line.startsWith("google_auth_result="));
   assert.ok(header, "Astro wrote no result cookie");
